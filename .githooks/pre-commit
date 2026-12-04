@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# DuCO-Agent pre-commit hook.
+# 1. Rejects commits on protected branches (main, master).
+# 2. Rejects staged secret/env files and obvious credential patterns.
+# Bash 3.2 compatible (macOS default).
+set -euo pipefail
+
+protected_re='^(main|master)$'
+branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+
+if [[ -n "$branch" && "$branch" =~ $protected_re ]]; then
+  echo "pre-commit: commits on '$branch' are forbidden." >&2
+  echo "pre-commit: create a feature/, fix/, test/ or docs/ branch and open a pull request." >&2
+  exit 1
+fi
+
+staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+
+blocked_files="$(printf '%s\n' "$staged" \
+  | grep -E '(^|/)(\.env(\..+)?|.+\.pem|.+\.key|id_(rsa|ed25519|ecdsa)[^/]*|credentials\.json|settings\.local\.json)$' \
+  | grep -vE '(^|/)\.env\.example$' || true)"
+
+if [[ -n "$blocked_files" ]]; then
+  echo "pre-commit: refusing to commit secret or local-only files:" >&2
+  printf '  %s\n' $blocked_files >&2
+  exit 1
+fi
+
+secret_re='(-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|xox[abprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35})'
+
+added_lines="$(git diff --cached -U0 --no-color --diff-filter=ACMR \
+  | grep -E '^\+' | grep -vE '^\+\+\+ ' || true)"
+
+if printf '%s\n' "$added_lines" | grep -Eq -e "$secret_re"; then
+  echo "pre-commit: staged changes appear to contain a credential or private key." >&2
+  echo "pre-commit: remove it, rotate it if it was real, and use environment variables instead." >&2
+  exit 1
+fi
+
+exit 0

@@ -1,0 +1,36 @@
+[project]
+name = "duco-agent"
+version = "0.0.0"
+description = "DuCO-Agent: agentic multimodal health-insurance Coordination of Benefits assistant (assessment project)."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.15",
+]
+
+[tool.uv]
+# Foundation phase: tooling only, no installable package yet.
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "S607"]
+".claude/hooks/*.py" = ["S603", "S607"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not live'"
+markers = [
+    "live: calls a paid/external model or service; excluded from the default suite",
+    "e2e: end-to-end demonstration test",
+]
