@@ -30,6 +30,7 @@ No application code exists yet.
 ## Validation log
 | Date | Commit | Command | Result | Mode |
 |---|---|---|---|---|
-| 2026-12-04 | (pre-commit) | `uv run pytest -q` | 120 passed | local, no model calls |
-| 2026-12-04 | (pre-commit) | `uv run ruff check .` / `ruff format --check .` | clean | local |
-| 2026-12-04 | (pre-commit) | live Claude guard probe (`git push ... HEAD:main`) | blocked (exit 2) | live hook |
+| 2026-12-04 | 3930b0f | `uv run pytest -q` | 120 passed | local, no model calls |
+| 2026-12-04 | 3930b0f | `uv run ruff check .` / `ruff format --check .` | clean | local |
+| 2026-12-04 | 3930b0f | live Claude guard probe (`git push ... HEAD:main`) | blocked (exit 2) | live hook |
+| 2026-12-04 | 3930b0f | `uv sync --locked` | in sync | local |
