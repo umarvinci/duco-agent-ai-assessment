@@ -1,0 +1,150 @@
+{
+  "dataset_id": "duco-clinical-reference",
+  "version": "1.0.0",
+  "released": "2026-12-04",
+  "purpose": "Small reference subset for the synthetic DuCO-Agent assessment scenario. Not for clinical use.",
+  "systems": {
+    "ICD-10": {
+      "name": "WHO ICD-10",
+      "version": "2019",
+      "source": "https://icd.who.int/browse10/2019/en",
+      "verified_on": "2026-12-04",
+      "verification": "Titles and inclusion/exclusion notes checked against the WHO ICD-10 Version:2019 online browser (categories S83 and M54).",
+      "note": "WHO ICD-10 four-character categories. ICD-10-CM (US) extensions such as laterality and encounter characters are not used and are never assigned by this system."
+    },
+    "CPT": {
+      "name": "CPT (mock insurer billing identifiers)",
+      "version": "assessment-supplied",
+      "source": "Assessment brief; codes appear on synthetic documents or are suggested for synthetic insurer billing only.",
+      "verified_on": null,
+      "verification": "Not verified against the licensed AMA CPT code set. Descriptions are short project paraphrases, not official CPT descriptors.",
+      "note": "CPT is treated as a mock insurer billing identifier. It is not implied to be mandatory for Indian health insurance claims."
+    }
+  },
+  "codes": [
+    {
+      "system": "ICD-10",
+      "code": "S83.2",
+      "title": "Tear of meniscus, current",
+      "kind": "diagnosis",
+      "concepts": ["meniscus_tear"],
+      "match_terms": ["meniscus tear", "tear of meniscus", "meniscal tear", "medial meniscus tear", "lateral meniscus tear"],
+      "requires_documentation": ["acuity_current_vs_old"],
+      "notes": "WHO excludes old bucket-handle tear (M23.2). Combination with cruciate/collateral ligament injury is classified to S83.7."
+    },
+    {
+      "system": "ICD-10",
+      "code": "S83.5",
+      "title": "Sprain and strain involving (anterior)(posterior) cruciate ligament of knee",
+      "kind": "diagnosis",
+      "concepts": ["acl_tear"],
+      "match_terms": ["anterior cruciate ligament tear", "tear of the anterior cruciate ligament", "acl tear", "cruciate ligament tear"],
+      "requires_documentation": ["acuity_current_vs_old"],
+      "notes": "Combination with meniscus injury is classified to S83.7."
+    },
+    {
+      "system": "ICD-10",
+      "code": "S83.7",
+      "title": "Injury to multiple structures of knee",
+      "kind": "diagnosis",
+      "concepts": ["acl_tear+meniscus_tear"],
+      "match_terms": ["meniscus in combination with cruciate ligament", "multiple structures of knee"],
+      "requires_documentation": ["acuity_current_vs_old", "coder_confirmation_of_combination_rule"],
+      "notes": "WHO inclusion: injury to (lateral)(medial) meniscus in combination with (collateral)(cruciate) ligaments."
+    },
+    {
+      "system": "ICD-10",
+      "code": "M54.5",
+      "title": "Low back pain",
+      "kind": "diagnosis",
+      "concepts": ["low_back_pain"],
+      "match_terms": ["low back pain", "lower back pain", "lumbago"],
+      "requires_documentation": [],
+      "notes": "Requires the low back region to be documented."
+    },
+    {
+      "system": "ICD-10",
+      "code": "M54.9",
+      "title": "Dorsalgia, unspecified",
+      "kind": "diagnosis",
+      "concepts": ["back_pain_unspecified"],
+      "match_terms": ["back pain", "backache", "chronic back pain", "dorsalgia"],
+      "requires_documentation": ["back_region_if_known"],
+      "notes": "WHO inclusion: Backache NOS. More specific M54.x categories need documented region or cause."
+    },
+    {
+      "system": "CPT",
+      "code": "97161",
+      "title": "Physical therapy evaluation, low complexity (project paraphrase)",
+      "kind": "procedure",
+      "concepts": ["pt_evaluation"],
+      "match_terms": ["physical therapy evaluation", "physiotherapy evaluation", "pt evaluation", "physiotherapy assessment"],
+      "requires_documentation": ["evaluation_complexity"],
+      "alternatives": ["97162", "97163"],
+      "notes": "Evaluation codes differ by documented complexity; the lowest-complexity code is only a candidate until complexity is documented."
+    },
+    {
+      "system": "CPT",
+      "code": "97162",
+      "title": "Physical therapy evaluation, moderate complexity (project paraphrase)",
+      "kind": "procedure",
+      "concepts": ["pt_evaluation"],
+      "match_terms": [],
+      "requires_documentation": ["evaluation_complexity"],
+      "alternatives": ["97161", "97163"]
+    },
+    {
+      "system": "CPT",
+      "code": "97163",
+      "title": "Physical therapy evaluation, high complexity (project paraphrase)",
+      "kind": "procedure",
+      "concepts": ["pt_evaluation"],
+      "match_terms": [],
+      "requires_documentation": ["evaluation_complexity"],
+      "alternatives": ["97161", "97162"]
+    },
+    {
+      "system": "CPT",
+      "code": "97110",
+      "title": "Therapeutic exercises, timed service per 15 minutes (project paraphrase)",
+      "kind": "procedure",
+      "concepts": ["therapeutic_exercise"],
+      "match_terms": ["therapeutic exercise", "therapeutic exercises", "exercise therapy"],
+      "requires_documentation": ["timed_minutes_or_units"],
+      "timed_unit_minutes": 15,
+      "notes": "Timed code: billed units depend on documented treatment minutes, not session counts."
+    },
+    {
+      "system": "CPT",
+      "code": "29888",
+      "title": "Arthroscopically aided ACL repair/augmentation or reconstruction (project paraphrase)",
+      "kind": "procedure",
+      "concepts": ["acl_reconstruction"],
+      "match_terms": ["acl reconstruction", "anterior cruciate ligament reconstruction", "arthroscopic acl reconstruction"],
+      "requires_documentation": [],
+      "supported_by_concepts": ["acl_tear"]
+    },
+    {
+      "system": "CPT",
+      "code": "29881",
+      "title": "Knee arthroscopy with meniscectomy, medial OR lateral (project paraphrase)",
+      "kind": "procedure",
+      "concepts": ["meniscectomy_single_compartment"],
+      "match_terms": ["meniscectomy", "arthroscopic meniscectomy", "partial meniscectomy"],
+      "requires_documentation": [],
+      "supported_by_concepts": ["meniscus_tear"],
+      "alternatives": ["29880"]
+    },
+    {
+      "system": "CPT",
+      "code": "29880",
+      "title": "Knee arthroscopy with meniscectomy, medial AND lateral (project paraphrase)",
+      "kind": "procedure",
+      "concepts": ["meniscectomy_both_compartments"],
+      "match_terms": ["medial and lateral meniscectomy"],
+      "requires_documentation": [],
+      "supported_by_concepts": ["meniscus_tear"],
+      "alternatives": ["29881"]
+    }
+  ]
+}
