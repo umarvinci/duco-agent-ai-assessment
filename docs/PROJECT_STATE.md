@@ -14,13 +14,13 @@ No application code exists yet.
 - Docs skeletons: architecture (target), assumptions, decisions, traceability.
 
 ## Next
-1. Owner: bootstrap `main` (D-007), then review the foundation PR.
+1. Owner: review and merge PR #1 (foundation).
 2. Phase 1: domain models and deterministic COB engine with golden and property tests
    (`cob-calculation` skill).
 
 ## Blockers / awaiting owner
-- Remote `main` did not exist (empty repository). PR creation needs `main`, and Claude
-  must not push to it. See `docs/DECISIONS.md` D-007 for the proposed bootstrap.
+- Awaiting owner review/merge of PR #1. (`main` was bootstrapped by the owner at root
+  commit `10d8d40`, per D-007.)
 - Branch protection and rulesets are unavailable for this private repository on the
   current GitHub plan (HTTP 403). Only local guardrails apply; see D-006.
 
@@ -34,3 +34,4 @@ No application code exists yet.
 | 2026-12-04 | 3930b0f | `uv run ruff check .` / `ruff format --check .` | clean | local |
 | 2026-12-04 | 3930b0f | live Claude guard probe (`git push ... HEAD:main`) | blocked (exit 2) | live hook |
 | 2026-12-04 | 3930b0f | `uv sync --locked` | in sync | local |
+| 2026-12-04 | 8a44698 | GitHub Actions `ci / checks` on PR #1 | pass (14s) | CI |

@@ -39,7 +39,7 @@ hooks. If the owner upgrades the plan, enable on `main`: require a pull request 
 merging, require status check `checks` (workflow `ci`) to pass and branches to be up to
 date, block force pushes and deletions, and include administrators.
 
-## D-007 Bootstrapping `main` in an empty repository (proposed, owner action)
+## D-007 Bootstrapping `main` in an empty repository (accepted, done by owner)
 The remote had no commits, so there was no `main` to target. Claude must not push to
 `main`. The foundation branch therefore starts with an empty root commit
 (`chore: initialize repository`). The owner creates `main` at that root commit, so the
