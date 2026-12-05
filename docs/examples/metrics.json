@@ -1,0 +1,25 @@
+{
+  "run_id": "run-20261206-000020-4a851b",
+  "status": "completed_provisional",
+  "graph_steps": 11,
+  "node_attempts": {
+    "intake": 1,
+    "clinical_coding": 1,
+    "insurance": 1,
+    "cob_strategy": 1,
+    "outputs": 1
+  },
+  "events_by_kind": {
+    "route": 11,
+    "tool": 9,
+    "validation": 5,
+    "agent": 2,
+    "status": 1
+  },
+  "tool_calls": 2,
+  "insurer_calls": 16,
+  "model_calls": 0,
+  "review_decisions": 0,
+  "open_issues": 7,
+  "elapsed_seconds": 10.304
+}

@@ -1,0 +1,433 @@
+[
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:20.168882Z",
+    "node": "supervisor",
+    "kind": "route",
+    "summary": "-> intake: next required stage: intake",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "permitted": [
+        "intake"
+      ],
+      "decided_by": "rules"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:20.174513Z",
+    "node": "intake",
+    "kind": "tool",
+    "summary": "aarav-mri-report: radiology_report via pdf_native_text",
+    "outcome": "ok",
+    "duration_ms": 5,
+    "detail": {
+      "document_id": "aarav-mri-report",
+      "strategies": [
+        "pdf_native_text"
+      ],
+      "extended": false,
+      "confidence": 0.99,
+      "findings": []
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.033140Z",
+    "node": "intake",
+    "kind": "tool",
+    "summary": "priya-pt-invoice: billing_invoice via deterministic_rule",
+    "outcome": "review",
+    "duration_ms": 1858,
+    "detail": {
+      "document_id": "priya-pt-invoice",
+      "strategies": [
+        "ocr_standard_psm6",
+        "ocr_binarized_psm6",
+        "ocr_standard_psm4",
+        "arithmetic_reconciliation_of_attempt_3"
+      ],
+      "extended": false,
+      "confidence": 0.85,
+      "findings": [
+        "value_corrected",
+        "extraction_recovered"
+      ]
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.515191Z",
+    "node": "intake",
+    "kind": "tool",
+    "summary": "surgeon-estimate: surgical_estimate via ocr_tesseract",
+    "outcome": "ok",
+    "duration_ms": 482,
+    "detail": {
+      "document_id": "surgeon-estimate",
+      "strategies": [
+        "ocr_standard_psm6"
+      ],
+      "extended": false,
+      "confidence": 0.941,
+      "findings": []
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.516015Z",
+    "node": "intake",
+    "kind": "tool",
+    "summary": "user-query: user_query via plain_text",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "document_id": "user-query",
+      "strategies": [
+        "plain_text"
+      ],
+      "extended": false,
+      "confidence": 0.8,
+      "findings": []
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.517277Z",
+    "node": "supervisor",
+    "kind": "route",
+    "summary": "-> validation: mandatory validation of intake",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "permitted": [
+        "validation"
+      ],
+      "decided_by": "rules"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.517915Z",
+    "node": "validation",
+    "kind": "validation",
+    "summary": "intake: validated, 0 blocking, 1 review item(s)",
+    "outcome": "pass",
+    "duration_ms": 0,
+    "detail": {
+      "notes": []
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.519093Z",
+    "node": "supervisor",
+    "kind": "route",
+    "summary": "-> clinical_coding: next required stage: clinical",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "permitted": [
+        "clinical_coding"
+      ],
+      "decided_by": "rules"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.519931Z",
+    "node": "clinical_coding",
+    "kind": "tool",
+    "summary": "9 code candidate(s), 2 claim(s)",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "reference": "duco-clinical-reference@1.0.0",
+      "inferred": [
+        "97161",
+        "97110",
+        "97110",
+        "S83.2",
+        "S83.5",
+        "S83.7",
+        "M54.9"
+      ],
+      "findings": [
+        "code_requires_review",
+        "code_requires_review",
+        "code_requires_review",
+        "missing_clinical_information"
+      ]
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.520165Z",
+    "node": "supervisor",
+    "kind": "route",
+    "summary": "-> validation: mandatory validation of clinical",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "permitted": [
+        "validation"
+      ],
+      "decided_by": "rules"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.520644Z",
+    "node": "validation",
+    "kind": "validation",
+    "summary": "clinical: validated, 0 blocking, 5 review item(s)",
+    "outcome": "pass",
+    "duration_ms": 0,
+    "detail": {
+      "notes": []
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.520916Z",
+    "node": "supervisor",
+    "kind": "route",
+    "summary": "-> insurance: next required stage: insurance",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "permitted": [
+        "insurance"
+      ],
+      "decided_by": "rules"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.543920Z",
+    "node": "insurance",
+    "kind": "tool",
+    "summary": "insurer1: 2 membership(s) verified",
+    "outcome": "ok",
+    "duration_ms": 22,
+    "detail": {
+      "policies": [
+        "SYN-INS1-PLAN-A-0001"
+      ]
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.553980Z",
+    "node": "insurance",
+    "kind": "tool",
+    "summary": "insurer2: 2 membership(s) verified",
+    "outcome": "ok",
+    "duration_ms": 10,
+    "detail": {
+      "policies": [
+        "SYN-INS1-PLAN-A-0001",
+        "SYN-INS2-PLAN-B-0001"
+      ]
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.554219Z",
+    "node": "supervisor",
+    "kind": "route",
+    "summary": "-> validation: mandatory validation of insurance",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "permitted": [
+        "validation"
+      ],
+      "decided_by": "rules"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.554405Z",
+    "node": "validation",
+    "kind": "validation",
+    "summary": "insurance: validated, 0 blocking, 0 review item(s)",
+    "outcome": "pass",
+    "duration_ms": 0,
+    "detail": {
+      "notes": []
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.554517Z",
+    "node": "supervisor",
+    "kind": "route",
+    "summary": "-> cob_strategy: next required stage: cob",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "permitted": [
+        "cob_strategy"
+      ],
+      "decided_by": "rules"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.555281Z",
+    "node": "cob_strategy",
+    "kind": "agent",
+    "summary": "rules planner chose: employee_first_baseline, optimise_household",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "rationale": "employee-first is the mock default order and the comparison baseline; the user asked about payment order / out-of-pocket and at least one patient has dual coverage, so permitted alternatives are compared"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.555505Z",
+    "node": "cob_strategy",
+    "kind": "tool",
+    "summary": "employee_first_baseline: ok",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "idempotency_key": "114830ba1ae9e345"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.556150Z",
+    "node": "cob_strategy",
+    "kind": "tool",
+    "summary": "optimise_household: ok",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "idempotency_key": "b9c245394184c2e8"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.556303Z",
+    "node": "supervisor",
+    "kind": "route",
+    "summary": "-> validation: mandatory validation of cob",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "permitted": [
+        "validation"
+      ],
+      "decided_by": "rules"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.566919Z",
+    "node": "validation",
+    "kind": "validation",
+    "summary": "cob: validated, 0 blocking, 0 review item(s)",
+    "outcome": "pass",
+    "duration_ms": 0,
+    "detail": {
+      "notes": [
+        "SYN-INS2-PLAN-B-0001 simulation agrees for claim-priya-pt-invoice"
+      ]
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:22.567164Z",
+    "node": "supervisor",
+    "kind": "route",
+    "summary": "-> outputs: 7 non-blocking review item(s): review now or produce provisional outputs",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "permitted": [
+        "outputs",
+        "human_review"
+      ],
+      "decided_by": "rules"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:30.407307Z",
+    "node": "outputs",
+    "kind": "agent",
+    "summary": "rendered 9 artefacts (provisional)",
+    "outcome": "ok",
+    "duration_ms": 7839,
+    "detail": {
+      "audio": "generated",
+      "names": [
+        "case.json",
+        "summary.md",
+        "reimbursement_insurer2_claim-priya-pt-invoice.pdf",
+        "reimbursement_insurer1_claim-priya-pt-invoice.pdf",
+        "preauth_insurer2_claim-surgeon-estimate.pdf",
+        "preauth_insurer1_claim-surgeon-estimate.pdf",
+        "sankey.html",
+        "transcript.txt",
+        "briefing.wav"
+      ]
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:30.410695Z",
+    "node": "supervisor",
+    "kind": "route",
+    "summary": "-> validation: mandatory validation of outputs",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "permitted": [
+        "validation"
+      ],
+      "decided_by": "rules"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:30.466233Z",
+    "node": "validation",
+    "kind": "validation",
+    "summary": "outputs: validated, 0 blocking, 0 review item(s)",
+    "outcome": "pass",
+    "duration_ms": 0,
+    "detail": {
+      "notes": []
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:30.466528Z",
+    "node": "supervisor",
+    "kind": "route",
+    "summary": "-> finalize: all stages validated",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {
+      "permitted": [
+        "finalize"
+      ],
+      "decided_by": "rules"
+    }
+  },
+  {
+    "run_id": "run-20261206-000020-4a851b",
+    "timestamp": "2026-12-05T18:30:30.470150Z",
+    "node": "finalize",
+    "kind": "status",
+    "summary": "completed_provisional: 7 open review item(s)",
+    "outcome": "ok",
+    "duration_ms": 0,
+    "detail": {}
+  }
+]
