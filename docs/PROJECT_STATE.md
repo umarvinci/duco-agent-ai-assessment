@@ -17,12 +17,12 @@ Phase 1 (foundation) merged as PR #1.
 - CI installs Tesseract; the real-OCR tests are enforced in CI (D-011).
 
 ## Next
-1. Owner: review and merge the Phase 2 PR. **Merge gate:** no dependent branch before.
+1. Owner: review and merge PR #2 (Phase 2). **Merge gate:** no dependent branch before.
 2. Phase 3 `feature/insurance-apis`: mock FastAPI insurer APIs and synthetic policies.
    Review IRDAI Master Circular (29 May 2024), Ch. I para 18 before any regulatory claim.
 
 ## Blockers / awaiting owner
-- Merge of the Phase 2 PR.
+- Merge of PR #2.
 - Branch protection unavailable on the current plan (D-006).
 
 ## Known limitations
@@ -43,3 +43,4 @@ Phase 1 (foundation) merged as PR #1.
 | 2026-12-04 | Phase 2 working tree | `uv run pytest -q` | 232 passed | local, Tesseract 5.5.4, no model calls |
 | 2026-12-04 | Phase 2 working tree | `pytest --cov=duco_agent` | 97% line coverage | local |
 | 2026-12-04 | Phase 2 working tree | `ruff check .` / `ruff format --check .` / `uv sync --locked` | clean | local |
+| 2026-12-05 | 43d50b9 | GitHub Actions `ci / checks` on PR #2 | pass, 232 passed (Tesseract 5.5.0, none skipped) | CI, no model calls |
