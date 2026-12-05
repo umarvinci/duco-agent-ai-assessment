@@ -31,6 +31,10 @@ from duco_agent.outputs.summary import (
 from duco_agent.schemas.case import CaseResult, WorkflowStatus
 from duco_agent.tools.case import document_summaries
 
+RULE_TEXT = {
+    "employee_first": "Employee-first (mock default)",
+    "policyholder_choice": "Policyholder choice",
+}
 NAVY, TEAL, AMBER, RED = "#0B2545", "#0F766E", "#92400E", "#9F1239"
 STATUS_TEXT = {
     WorkflowStatus.COMPLETED: ("Completed", "All checks passed; no open review items.", TEAL),
@@ -167,17 +171,27 @@ def header(outcome: RunOutcome) -> None:
     reason = outcome.values.get("status_reason") or ""
     banner(f"Status: {title}", f"{body} {reason}".strip(), colour)
     case = outcome.case
-    if case is not None and case.provisional:
+    if (
+        case is not None
+        and case.provisional
+        and outcome.status is not WorkflowStatus.COMPLETED_PROVISIONAL
+    ):
         banner("Provisional", PROVISIONAL_BANNER, AMBER)
 
 
 def overview(case: CaseResult) -> None:
     summary = build_summary(case)
-    cols = st.columns(len(summary.cards))
-    for col, card in zip(cols, summary.cards, strict=True):
-        col.metric(card.label, card.display, help=card.note or None)
-        if card.note:
-            col.caption(card.note)
+    for start in range(0, len(summary.cards), 3):  # 3 per row keeps amounts readable
+        row = summary.cards[start : start + 3]
+        for col, card in zip(st.columns(3), row, strict=False):
+            with col.container(border=True):
+                if card.value is None:  # status text, not an amount
+                    st.caption(card.label)
+                    st.markdown(f"**{card.display}**")
+                else:
+                    st.metric(card.label, card.display)
+                if card.note:
+                    st.caption(card.note)
     st.subheader("Who pays first, and why")
     for result in case.selected.claims:
         st.markdown(
@@ -188,7 +202,7 @@ def overview(case: CaseResult) -> None:
     rows = [
         {
             "Scenario": r.name,
-            "Rule": r.mode,
+            "Rule": RULE_TEXT.get(r.mode, r.mode),
             "Payer order": r.order_text,
             **{plan: inr(v) for plan, v in r.plan_totals.items()},
             "Household pays": inr(r.patient_total),
@@ -200,7 +214,8 @@ def overview(case: CaseResult) -> None:
     ]
     st.dataframe(rows, hide_index=True, use_container_width=True)
     st.caption(
-        "; ".join(case.optimization.constraints) + f". Tie-break: {case.optimization.tie_break}."
+        " ".join(c if c.endswith(".") else c + "." for c in case.optimization.constraints)
+        + f" Tie-break: {case.optimization.tie_break}."
     )
     st.subheader("Claim breakdown")
     claim_rows = [
@@ -218,12 +233,20 @@ def overview(case: CaseResult) -> None:
     left, right = st.columns(2)
     with left:
         st.subheader("Next steps")
-        for step in summary.next_steps:
+        steps = [x for x in summary.next_steps if not x.startswith("Resolve review item")]
+        pending = len(summary.next_steps) - len(steps)
+        for step in steps:
             st.markdown(f"- {step}")
+        if pending:
+            st.markdown(f"- Resolve {pending} open review item(s) (see *Assumptions & issues*).")
     with right:
         st.subheader("Uncertainties")
-        for item in summary.uncertainties:
+        for item in summary.uncertainties[:5]:
             st.markdown(f"- {item}")
+        if len(summary.uncertainties) > 5:
+            with st.expander(f"{len(summary.uncertainties) - 5} more"):
+                for item in summary.uncertainties[5:]:
+                    st.markdown(f"- {item}")
     st.caption(ESTIMATE_DISCLAIMER)
 
 
@@ -255,9 +278,14 @@ def money_flow(case: CaseResult) -> None:
         f"**{inr(scenario.patient_total)}** of {inr(scenario.billed)}."
     )
     figures = household_and_claim_figures(case, scenario)
-    st.plotly_chart(figures.pop("household"), use_container_width=True)
-    for cid, fig in figures.items():
-        with st.expander(f"Claim detail: {cid}"):
+    household = figures.pop("household")
+    household.update_layout(title_text=f"Household expenses: who pays ({note})")
+    st.plotly_chart(household, use_container_width=True)
+    for result in scenario.claims:
+        cid = result.claim.claim_id
+        with st.expander(f"Claim detail: {result.claim.patient_name} - {result.claim.description}"):
+            fig = figures[cid]
+            fig.update_layout(title_text=f"{result.claim.patient_name}: who pays ({note})")
             st.plotly_chart(fig, use_container_width=True)
 
 
@@ -506,6 +534,11 @@ def main() -> None:
     sidebar()
     st.title("Coordination of Benefits assistant")
     st.caption("Synthetic assessment data only. Estimates, not insurer decisions.")
+    linked = st.query_params.get("scenario")
+    if linked in SCENARIOS and not st.session_state.get("run_id"):
+        # Deep link (e.g. ?scenario=standard) runs a reference scenario once on load.
+        st.session_state["scenario"] = linked
+        start(scenario_inputs(SCENARIOS[linked]), scenario_config(SCENARIOS[linked]))
     run_id = st.session_state.get("run_id")
     if not run_id:
         st.markdown(
@@ -532,9 +565,15 @@ def main() -> None:
     )
     case = outcome.case
     with tabs[0]:
-        overview(case) if case else st.info("Financial results appear once validated.")
+        if case:
+            overview(case)
+        else:
+            st.info("Financial results appear once every stage is validated.")
     with tabs[1]:
-        money_flow(case) if case else st.info("Available after validation.")
+        if case:
+            money_flow(case)
+        else:
+            st.info("The money flow appears once financial results are validated.")
     with tabs[2]:
         clinical(outcome.values)
     with tabs[3]:
