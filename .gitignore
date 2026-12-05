@@ -20,7 +20,7 @@ secrets/
 .claude/settings.local.json
 
 # Generated artefacts and private inputs
-outputs/
+/outputs/
 data/private/
 
 # OS / editors

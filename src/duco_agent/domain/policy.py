@@ -86,6 +86,8 @@ class PolicyTerms(BaseModel):
     excluded_codes: tuple[str, ...] = ()
     procedure_limits: dict[str, Decimal] = Field(default_factory=dict)
     preauth_required_codes: tuple[str, ...] = ()
+    preauth_documents: tuple[str, ...] = ()  # synthetic checklist for planned procedures
+    reimbursement_documents: tuple[str, ...] = ()  # synthetic checklist for completed care
     secondary_method: SecondaryMethod = SecondaryMethod.RESIDUAL_ADJUDICATION
     credit_other_payer_deductible: bool = False
     policyholder_choice_permitted: bool = True
