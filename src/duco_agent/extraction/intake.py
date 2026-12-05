@@ -131,16 +131,21 @@ class IntakeService:
 
     # -- public -------------------------------------------------------------------------
 
-    def process(self, upload: UploadedFile, document_id: str) -> DocumentExtraction:
+    def process(
+        self, upload: UploadedFile, document_id: str, *, extended: bool = False
+    ) -> DocumentExtraction:
+        """Extract one document. ``extended`` (used when the agent re-extracts after a failed
+        validation) adds further OCR strategies and raises the attempt cap accordingly."""
         metadata = validate_upload(
             upload, max_bytes=self._settings.max_upload_bytes, document_id=document_id
         )
         try:
-            metadata, strategies = self._plan(metadata, upload.data)
+            metadata, strategies = self._plan(metadata, upload.data, extended=extended)
         except (PdfError, FileValidationError) as exc:
             return self._failed(metadata, str(exc))
+        cap = len(strategies) if extended else self._settings.max_extraction_attempts
         candidates: list[_Candidate] = []
-        for number, strategy in enumerate(strategies[: self._settings.max_extraction_attempts], 1):
+        for number, strategy in enumerate(strategies[:cap], 1):
             candidate = self._attempt(number, strategy, metadata)
             candidates.append(candidate)
             if candidate.accepted:
@@ -197,7 +202,7 @@ class IntakeService:
     # -- planning -----------------------------------------------------------------------
 
     def _plan(
-        self, meta: DocumentMetadata, data: bytes
+        self, meta: DocumentMetadata, data: bytes, *, extended: bool = False
     ) -> tuple[DocumentMetadata, list[_Strategy]]:
         doc_id = meta.document_id
         if meta.file_kind is FileKind.TEXT:
@@ -239,9 +244,11 @@ class IntakeService:
                         "pdf_native_text", ExtractionMethod.PDF_NATIVE, lambda: _Result(native)
                     )
                 ]
-            return meta, self._image_strategies(doc_id, scanned, prefix=native)
+            return meta, self._image_strategies(doc_id, scanned, prefix=native, extended=extended)
         image = self._open_image(data)
-        return meta, self._image_strategies(doc_id, [(None, image)], media_type=meta.media_type)
+        return meta, self._image_strategies(
+            doc_id, [(None, image)], media_type=meta.media_type, extended=extended
+        )
 
     def _open_image(self, data: bytes) -> Image.Image:
         try:
@@ -260,6 +267,7 @@ class IntakeService:
         *,
         prefix: Sequence[SourceLine] = (),
         media_type: str = "image/png",
+        extended: bool = False,
     ) -> list[_Strategy]:
         def ocr(variant: PreprocessVariant, psm: int) -> Callable[[], _Result]:
             def run() -> _Result:
@@ -295,6 +303,16 @@ class IntakeService:
                 "ocr_standard_psm4", ExtractionMethod.OCR, ocr(PreprocessVariant.STANDARD, 4)
             ),
         ]
+        if extended:  # agent-requested fallback after a rejected extraction
+            strategies += [
+                _Strategy("ocr_raw_psm6", ExtractionMethod.OCR, ocr(PreprocessVariant.RAW, 6)),
+                _Strategy(
+                    "ocr_binarized_psm4", ExtractionMethod.OCR, ocr(PreprocessVariant.BINARIZED, 4)
+                ),
+                _Strategy(
+                    "ocr_standard_psm11", ExtractionMethod.OCR, ocr(PreprocessVariant.STANDARD, 11)
+                ),
+            ]
         return strategies
 
     def _vision_run(
