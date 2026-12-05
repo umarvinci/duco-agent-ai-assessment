@@ -1,20 +1,27 @@
 [project]
 name = "duco-agent"
-version = "0.0.0"
+version = "0.1.0"
 description = "DuCO-Agent: agentic multimodal health-insurance Coordination of Benefits assistant (assessment project)."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "openai>=3.63.0",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+    "pymupdf>=2.2",
+]
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.170.28",
     "pytest>=8.3",
+    "pytest-cov>=7.1.0",
     "ruff>=0.15",
 ]
 
-[tool.uv]
-# Foundation phase: tooling only, no installable package yet.
-package = false
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
 
 [tool.ruff]
 line-length = 100
@@ -26,9 +33,12 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S603", "S607"]
 ".claude/hooks/*.py" = ["S603", "S607"]
+"src/duco_agent/extraction/ocr.py" = ["S603"]
+"src/duco_agent/synthetic/*.py" = ["S311"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 addopts = "-ra --strict-markers -m 'not live'"
 markers = [
     "live: calls a paid/external model or service; excluded from the default suite",

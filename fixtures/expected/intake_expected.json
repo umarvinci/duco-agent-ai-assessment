@@ -1,0 +1,35 @@
+{
+  "derivation": "Written by hand from the assessment brief (section 7) and the values printed on the synthetic documents by scripts/generate_synthetic_inputs.py. Not produced by the extractor.",
+  "documents": {
+    "priya_pt_invoice.png": {
+      "document_type": "billing_invoice",
+      "patient": "Priya Sen",
+      "total": "30000.00",
+      "line_amounts": ["3000.00", "15000.00", "12000.00"],
+      "line_quantities": [1, 5, 4],
+      "service_periods": [["2026-10-05", "2026-10-05"], ["2026-10-07", "2026-10-28"], ["2026-11-04", "2026-11-25"]],
+      "stated_diagnosis": "Chronic back pain",
+      "explicit_codes": []
+    },
+    "surgeon_estimate.jpg": {
+      "document_type": "surgical_estimate",
+      "patient": "Aarav Sen",
+      "total": "450000.00",
+      "line_amounts": ["350000.00", "100000.00"],
+      "explicit_codes": ["CPT 29888", "CPT 29881"]
+    },
+    "aarav_mri_report.pdf": {
+      "document_type": "radiology_report",
+      "patient": "Aarav Sen",
+      "exam_date": "2026-11-18",
+      "laterality": null,
+      "impression_contains": ["anterior cruciate ligament", "medial meniscus"]
+    },
+    "user_query.txt": {
+      "document_type": "user_query",
+      "intents": ["claim_reimbursement", "determine_payment_order", "estimate_out_of_pocket", "generate_preauth_letters"],
+      "plans": ["Insurer1 (Plan A)", "Insurer2 (Plan B)"]
+    }
+  },
+  "combined_total": "480000.00"
+}

@@ -1,6 +1,6 @@
 # Architecture
 
-> Status: **target design**. Nothing below is implemented yet unless marked otherwise.
+> Status: **target design**, except sections marked *implemented*.
 > Update this file when the implementation diverges.
 
 ## Principles
@@ -44,6 +44,21 @@ are bounded and every route decision is recorded in the trace.
 - Configuration: one Pydantic settings object from environment variables.
 - Logging: structured, PHI and secrets redacted.
 - Checkpointing: in-memory for tests, SQLite for demo; one thread per case.
+
+## Intake (implemented, Phase 2)
+`IntakeService.process(upload, document_id) -> DocumentExtraction` runs these steps:
+1. validate the upload (magic bytes, size)
+2. read it: text, native PDF text, or a rasterised page
+3. run the bounded strategy chain (D-009): validate after each attempt, then try the
+   next strategy
+4. as a last resort, apply the constrained repair (D-010)
+5. add injection findings
+6. compute `review_required`
+
+`validate_case` adds cross-document checks: duplicates, unknown or mismatched patients,
+and missing documents for the stated intents. `ClinicalCodingService.code_case` validates
+printed codes and proposes INFERRED candidates that need review. Findings carry
+`route_to` hints for the Phase 5 graph.
 
 ## Repository tooling (implemented)
 - `.githooks/` + `scripts/install-hooks.sh`; `.claude/` rules, skills, settings, guard hook.
