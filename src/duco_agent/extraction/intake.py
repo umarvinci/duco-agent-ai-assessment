@@ -433,10 +433,17 @@ class IntakeService:
     def _finalise(self, meta: DocumentMetadata, candidates: list[_Candidate]) -> DocumentExtraction:
         best = max(candidates, key=_Candidate.rank)
         attempts = tuple(c.attempt for c in candidates)
+        text = "\n".join(line.text for line in best.lines)
         if best.content is None:
             reason = "; ".join(f"{a.strategy}: {a.outcome}" for a in attempts)
-            return self._failed(meta, f"no extraction strategy succeeded ({reason})", attempts)
-        text = "\n".join(line.text for line in best.lines)
+            failed = self._failed(meta, f"no extraction strategy succeeded ({reason})", attempts)
+            # Unclassifiable text is still untrusted input: scan it for instructions.
+            return failed.model_copy(
+                update={
+                    "findings": failed.findings + detect_injection(text, meta.document_id),
+                    "text_pages": (text,) if text else (),
+                }
+            )
         findings = list(best.findings) + list(detect_injection(text, meta.document_id))
         if len(candidates) > 1 and best.accepted:
             findings.append(
