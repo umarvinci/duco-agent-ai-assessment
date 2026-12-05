@@ -1,0 +1,49 @@
+# Mock insurers as separate HTTP services, plus the API and dashboard (offline by default).
+x-health: &health
+  interval: 10s
+  timeout: 5s
+  retries: 5
+
+services:
+  insurer1:
+    build: .
+    command: ["uvicorn", "duco_agent.insurance.api:insurer1_app", "--factory", "--host", "0.0.0.0", "--port", "8101"]
+    ports: ["8101:8101"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8101/health', timeout=4)"]
+
+  insurer2:
+    build: .
+    command: ["uvicorn", "duco_agent.insurance.api:insurer2_app", "--factory", "--host", "0.0.0.0", "--port", "8102"]
+    ports: ["8102:8102"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8102/health', timeout=4)"]
+
+  api:
+    build: .
+    command: ["uvicorn", "duco_agent.api.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["8000:8000"]
+    environment: &app-env
+      DUCO_MODE: ${DUCO_MODE:-offline}
+      DUCO_INSURER1_URL: http://insurer1:8101
+      DUCO_INSURER2_URL: http://insurer2:8102
+      # LIVE mode only; passed through from your shell, never stored in this file.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DUCO_VISION_MODEL: ${DUCO_VISION_MODEL:-}
+      DUCO_ALLOW_EXTERNAL_TRANSMISSION: ${DUCO_ALLOW_EXTERNAL_TRANSMISSION:-false}
+    depends_on:
+      insurer1: {condition: service_healthy}
+      insurer2: {condition: service_healthy}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+
+  app:
+    build: .
+    ports: ["8501:8501"]
+    environment: *app-env
+    depends_on:
+      insurer1: {condition: service_healthy}
+      insurer2: {condition: service_healthy}
