@@ -83,7 +83,7 @@ def scenario_inputs(scenario: DemoScenario, inputs_dir: Path = REFERENCE_INPUTS)
 
 
 def scenario_config(scenario: DemoScenario, **overrides: Any) -> RunConfig:
-    return RunConfig(faults=scenario.faults, scenario_label=scenario.key, **overrides)
+    return RunConfig(**{"faults": scenario.faults, "scenario_label": scenario.key, **overrides})
 
 
 def scenario_runner(
