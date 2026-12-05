@@ -31,8 +31,7 @@ ASSUMPTIONS: dict[str, str] = {
     "confirmation.",
     "A-005": "Cost sharing per line: exclusion, deductible, copayment, coinsurance, then OPD "
     "sublimit, procedure limit and family sum insured.",
-    "A-008": "Insurer benefit is rounded to the paisa (half-up) once per line, after "
-    "coinsurance.",
+    "A-008": "Insurer benefit is rounded to the paisa (half-up) once per line, after coinsurance.",
     "A-012": "CPT numbers are mock insurer billing identifiers.",
     "A-013": "Diagnoses use WHO ICD-10 (2019) categories; laterality is never assumed.",
     "A-016": "Policy balances are the brief's synthetic remaining amounts.",
@@ -42,8 +41,7 @@ ASSUMPTIONS: dict[str, str] = {
     "by the family.",
     "A-019": "The planned surgery is assumed to fall in the current policy year.",
     "A-020": "Completed physiotherapy is outpatient (OPD); the surgery is inpatient/day-care.",
-    "A-021": "Completed care is coordinated before planned care; nothing is submitted to "
-    "insurers.",
+    "A-021": "Completed care is coordinated before planned care; nothing is submitted to insurers.",
     "A-022": "Both plans require pre-authorisation for the knee procedures (synthetic terms).",
 }
 
@@ -154,8 +152,10 @@ def assemble_case(
     selected_mode: PriorityMode,
     issues: Sequence[Issue] = (),
 ) -> CaseResult:
-    open_review = any(not i.resolved for i in issues)
-    provisional = open_review or any(c.provisional_reasons for c in claims)
+    # Provisional while any review item is open; provisional claim lines (inferred codes,
+    # unverified amounts) are raised as issues by validation, so a reviewer's approval of
+    # those issues is what makes the result final.
+    provisional = any(not i.resolved for i in issues)
     return CaseResult(
         run_id=run_id,
         generated_at=datetime.now(UTC),
