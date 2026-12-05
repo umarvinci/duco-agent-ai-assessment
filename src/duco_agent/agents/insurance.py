@@ -77,7 +77,12 @@ def insurance_node(state: AgentState, deps: AgentDeps) -> dict:
                             verified=True,
                         )
                     )
-                    for claim in (c for c in claims if terms.member_for(c.patient_name)):
+                    own = [
+                        c
+                        for c in claims
+                        if (m := terms.member_for(c.patient_name)) and m.member_id == v.member_id
+                    ]
+                    for claim in own:  # each claim is checked once, under its own member
                         coverage = client.check_coverage(
                             pid, _coverage_request(v.member_id or "", claim)
                         )

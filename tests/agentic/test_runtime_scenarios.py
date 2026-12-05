@@ -75,6 +75,8 @@ def test_standard_success(make_runner) -> None:
     assert sum(n.startswith("preauth_") for n in names) == 2  # one per insurer
     assert sum(n.startswith("reimbursement_") for n in names) == 2
     assert check_outputs(out.case, out.artifacts, out.values["audio"]) == []
+    auth_keys = [(a.claim_id, a.policy_id, a.code) for a in out.values["authorizations"]]
+    assert len(auth_keys) == len(set(auth_keys)) == 8  # 2 claims x 2 codes x 2 policies
     tools = [r.tool for r in out.values["tool_calls"]]
     assert tools == ["employee_first_baseline", "optimise_household"]
     assert out.values["attempts"] == {
