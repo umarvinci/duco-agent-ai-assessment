@@ -8,15 +8,14 @@ from types import SimpleNamespace
 import httpx2 as httpx  # transport library used by openai>=3
 import openai
 import pytest
+from helpers import vision_bill
 
 from duco_agent.config.settings import ConfigurationError, RunMode, Settings
 from duco_agent.extraction.vision import (
     CONTRADICTED,
     UNVERIFIABLE,
     VERIFIED,
-    VField,
     VisionBilling,
-    VLine,
     billing_from_vision,
 )
 from duco_agent.providers.base import ImageInput, ModelResponseError, ModelUnavailableError
@@ -29,43 +28,6 @@ LIVE = Settings(
     vision_model="configured-vision-model",
     allow_external_transmission=True,
 )
-
-
-def vision_bill(total_quote: str = "Total Charges: INR 30,000.00") -> VisionBilling:
-    none = VField(value=None, quote=None)
-    return VisionBilling(
-        document_kind="invoice",
-        patient_name=VField(value="Priya Sen", quote="Patient Name: Priya Sen"),
-        provider_name=none,
-        document_number=none,
-        document_date=VField(value="28-Nov-2026", quote="Invoice Date: 28-Nov-2026"),
-        stated_diagnosis=none,
-        line_items=[
-            VLine(
-                description="Physical therapy evaluation",
-                service_dates="05-Oct-2026",
-                quantity="1",
-                unit_rate="3,000.00",
-                amount="30,000.00",
-                printed_code=None,
-                quote="05-Oct-2026 Physical therapy evaluation 1 3,000.00 30,000.00",
-            ),
-            VLine(
-                description="bad amount",
-                service_dates=None,
-                quantity=None,
-                unit_rate=None,
-                amount="about thirty",
-                printed_code=None,
-                quote="x",
-            ),
-        ],
-        total=VField(value="30,000.00", quote=total_quote),
-        amount_paid=none,
-        balance_due=none,
-        payment_status=VField(value="unpaid", quote="Payment Status: UNPAID"),
-        suspicious_instructions=[],
-    )
 
 
 def test_vision_values_verified_against_local_text() -> None:

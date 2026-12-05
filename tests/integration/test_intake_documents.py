@@ -11,7 +11,7 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from helpers import ScriptedOcr, requires_tesseract, upload
+from helpers import ScriptedOcr, requires_tesseract, upload, vision_bill
 
 from duco_agent.clinical.coding import ClinicalCodingService
 from duco_agent.clinical.reference import load_reference
@@ -325,8 +325,6 @@ def test_live_vision_failure_falls_back_to_ocr() -> None:
 
 
 def test_live_vision_result_verified_by_local_ocr() -> None:
-    from test_vision_provider import vision_bill
-
     result = vision_bill().model_copy(
         update={
             "line_items": [
