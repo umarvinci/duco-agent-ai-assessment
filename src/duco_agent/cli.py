@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TextIO
 
+from duco_agent.config.dotenv import load_settings
 from duco_agent.config.settings import Settings
 from duco_agent.demo import (
     REFERENCE_INPUTS,
@@ -159,7 +160,7 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
-    settings = Settings.from_env()
+    settings = load_settings()
     print(mode_line(settings))
     handler = {"demo": cmd_demo, "run": cmd_run, "resume": cmd_resume}[args.command]
     return handler(args, settings)

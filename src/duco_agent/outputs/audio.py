@@ -239,6 +239,9 @@ class LocalTts:
                 raise TtsUnavailableError(f"{self.name} could not run: {exc}") from exc
 
 
+OPENAI_PCM_RATE = 24_000  # Hz; the provider's documented raw PCM format
+
+
 class OpenAITts:
     """LIVE speech via the OpenAI audio API. Only used when explicitly configured."""
 
@@ -263,24 +266,32 @@ class OpenAITts:
         self._client = client
 
     def synthesize(self, text: str, out_path: Path) -> None:
+        """Request raw PCM and write the WAV header locally.
+
+        The provider's streamed WAV carries placeholder sizes in its header, which makes
+        the duration unreadable; raw PCM (24 kHz, 16-bit, mono) avoids that.
+        """
         import openai
 
         try:
             response = self._client.audio.speech.create(
-                model=self._model, voice=self._voice, input=text, response_format="wav"
+                model=self._model, voice=self._voice, input=text, response_format="pcm"
             )
         except openai.OpenAIError as exc:
             raise TtsUnavailableError(f"OpenAI TTS failed: {type(exc).__name__}") from exc
-        out_path.parent.mkdir(parents=True, exist_ok=True)
         content = getattr(response, "content", None)
         if isinstance(content, bytes | bytearray):
-            out_path.write_bytes(bytes(content))
+            pcm = bytes(content)
         elif callable(getattr(response, "read", None)):
-            out_path.write_bytes(response.read())
-        elif callable(getattr(response, "write_to_file", None)):
-            response.write_to_file(out_path)
+            pcm = response.read()
         else:
             raise TtsUnavailableError("OpenAI TTS response contained no audio bytes")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with wave.open(str(out_path), "wb") as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(OPENAI_PCM_RATE)
+            wav.writeframes(pcm)
 
 
 class AudioResult(BaseModel):
@@ -299,10 +310,13 @@ def wav_duration(path: Path) -> float:
     try:
         with wave.open(str(path), "rb") as wav:
             frames, rate = wav.getnframes(), wav.getframerate()
+            frame_bytes = wav.getsampwidth() * wav.getnchannels()
     except (wave.Error, EOFError, OSError) as exc:
         raise ValueError(f"not a readable WAV file: {exc}") from exc
     if rate <= 0 or frames <= 0:
         raise ValueError("WAV file contains no audio frames")
+    if frames * frame_bytes > path.stat().st_size:
+        raise ValueError("WAV header declares more audio than the file contains")
     return frames / rate
 
 

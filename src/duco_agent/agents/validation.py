@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 from duco_agent.agents.common import issue_from_finding, new_issue, resolve
 from duco_agent.domain.invariants import scenario_violations
 from duco_agent.domain.money import ZERO
-from duco_agent.domain.scenarios import PriorityMode, chronological
+from duco_agent.domain.scenarios import PriorityMode, chronological, covering_policies
 from duco_agent.insurance.client import InsurerError
 from duco_agent.insurance.models import ClaimSimulationRequest
 from duco_agent.observability.trace import EventKind, event
@@ -27,7 +27,7 @@ from duco_agent.orchestration.state import (
     StageStatus,
 )
 from duco_agent.schemas.case import Issue
-from duco_agent.schemas.documents import BillingDocument, DocumentType
+from duco_agent.schemas.documents import BillingDocument, DocumentType, UserIntent
 from duco_agent.schemas.evidence import FindingCode, RouteHint, Severity
 from duco_agent.validation.documents import blocks_acceptance, validate_case
 
@@ -345,6 +345,30 @@ def _cob(state: AgentState, deps: AgentDeps) -> Outcome:
                 )
             )
         return out
+    # Plan completeness: the tools chosen must answer what the user asked.
+    asked = {UserIntent.DETERMINE_PAYMENT_ORDER, UserIntent.ESTIMATE_OUT_OF_POCKET}
+    dual = any(
+        len(covering_policies(v.claim.patient_name, policies)) > 1 for v in state.get("claims", [])
+    )
+    if asked & set(state.get("intents", [])) and dual and len(optimization.alternatives) <= 1:
+        reason = (
+            "the user asked about payment order or out-of-pocket for a patient with dual "
+            "coverage, but the plan compared no alternative payer orders"
+        )
+        if _can_retry(state, deps, Node.COB):
+            out.corrections.append(
+                Correction(target=Node.COB, stage=Stage.COB, action="replan", reason=reason)
+            )
+            return out
+        out.issues.append(
+            new_issue(
+                "validation.cob",
+                f"Recommendation unavailable: {reason}.",
+                blocking=False,
+                key="plan-incomplete",
+                severity=Severity.WARNING,
+            )
+        )
     # Freshness: balances may have changed since retrieval.
     stale = []
     for pid, snap in sorted(snapshots.items()):
