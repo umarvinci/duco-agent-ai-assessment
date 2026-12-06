@@ -130,18 +130,55 @@ Assumptions: [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md). Decisions:
 | Coverage | 96% overall; COB domain 97% | local |
 | `ruff check` / `ruff format --check` / `uv lock --check` | clean | local |
 | Docker image build and in-container demo | pass (CI job `docker`, PR #3) | CI only; not run locally |
-| LIVE models: vision extraction, LLM routing and planning, OpenAI TTS | **not validated**; stub-model tests only | no API key available |
+| LIVE models: vision extraction, LLM routing and planning, OpenAI TTS | validated on 5 runs (see below) | LIVE, synthetic inputs only, 2026-12-06 |
 
 The offline demo uses simulated models:
 - rule-based routing and tool planning;
 - local OCR;
 - in-process mock insurer apps.
 
-The LIVE code paths are implemented behind Protocols and tested with stub models only.
+The test suite uses stub models and makes no paid calls.
+
+### Live validation (2026-12-06, synthetic inputs only)
+Configuration:
+- `DUCO_MODE=live` and `DUCO_ALLOW_EXTERNAL_TRANSMISSION=true`;
+- `DUCO_VISION_MODEL=gpt-4.1-2025-04-14`;
+- `DUCO_REASONING_MODEL=gpt-4.1-mini-2025-04-14`;
+- `DUCO_TTS_MODEL=gpt-4o-mini-tts`.
+
+| Run | Path and recovery | Model calls (tokens in/out) | Result |
+|---|---|---|---|
+| `standard` | intake > ... > cob_strategy > validation > **human_review** (model-chosen) > outputs > validation > finalize | vision 2 (3,204/1,189), planning 1 (517/130), routing 1 (562/31), TTS 1 | completed after demo reviewer approval; 4,80,000 / 29,600 / **26,500** / saves 3,100; 29 s |
+| `financial-correction` | stale balances, then `refresh_balances` correction, insurance re-run, COB recompute (planner called again), then review | vision 2, planning 2 (1,034/243), routing 1, TTS 1 | same figures after recovery; 31 s |
+| Dashboard upload (4 files) | same as `standard`, then approval in the Review tab | vision 2, planning 1, routing 1, TTS 1 | same figures; Sankey, letters, audio (76 s) and downloads shown |
+
+What the runs showed:
+- **Real model calls, no silent fallback.**
+  - Each run records the model id, tokens and latency. Every route records
+    `decided_by: rules|llm`, and planner fallbacks are labelled in the trace.
+  - The model is consulted only where the constraints permit more than one step. In these
+    runs that was the review/outputs fork, and the model chose `human_review` each time.
+- **Vision and the extraction chain.**
+  - The surgeon estimate (JPEG) was extracted by `gpt-4.1`, at confidence 0.92.
+  - On the noisy PT invoice (PNG), vision returned low confidence (0.5). The chain fell back
+    to OCR plus a constrained arithmetic repair and flagged the document for review.
+  - The MRI report used native PDF text.
+- **Tool choice.** `gpt-4.1-mini` chose `employee_first_baseline` and `optimise_household`.
+  All figures come from the Decimal engine.
+- **Clinical review stays visible.** The demo approval does not confirm codes: all nine
+  remain `inferred / needs_review` in the case. Letters are marked DRAFT, state that
+  laterality is not documented, and include no approval claims.
+- **Speech.** `briefing.wav` is a valid 24 kHz WAV of 72–78 s (checked with `afinfo`). Its
+  spoken figures match the case.
+- **Defects found and fixed:**
+  - an incomplete COB tool plan, now caught by a validator replan (D-021);
+  - a wrong duration in the streamed TTS WAV (D-022).
 
 ## Limitations
-- LIVE model behaviour is unverified. The offline rules are deterministic stand-ins,
-  not a model.
+- LIVE was validated on 5 runs with one model configuration. Other models are untested.
+  The offline rules are deterministic stand-ins, not a model.
+- In LIVE mode the routing model tends to pause for review whenever open review items
+  exist. That is a permitted, conservative choice.
 - Policies, balances, COB rules and authorisation checklists are synthetic, and no
   regulation is implied (A-003). Real insurer integration is out of scope.
 - OCR on the noisy PT invoice needs a constrained arithmetic repair, so it is flagged for

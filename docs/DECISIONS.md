@@ -172,3 +172,22 @@ rather than skip.
   - navy and teal palette with WCAG AA contrast;
   - status always stated in words;
   - text alternatives for charts.
+
+## D-021 Plan-completeness reflection for COB tool plans (accepted, from live validation)
+- Found during LIVE validation (2026-12-06). The user asked about payment order and
+  out-of-pocket for dual-covered patients, yet `gpt-4.1-mini` planned only
+  `employee_first_baseline`, and validation accepted a baseline-only result.
+- Fix: the validation agent now checks that the chosen tools answer the stated intents.
+  - If a requested comparison is missing, it issues a `replan` correction. The validator's
+    reason is passed to the planner as `state.validator_feedback`.
+  - Once the budget is spent, it raises a non-blocking "Recommendation unavailable"
+    warning, so the run stays provisional and the gap is never hidden.
+- The planner instructions now state when `optimise_household` applies. The choice stays
+  with the model; code never computes figures for it.
+
+## D-022 LIVE speech requested as raw PCM, WAV header written locally (accepted, from live validation)
+- The OpenAI streamed WAV carries placeholder chunk sizes. Our reader reported a duration
+  of 89,478 s, and validation passed it.
+- `OpenAITts` now requests `pcm` (24 kHz, 16-bit, mono) and writes the header with
+  `wave`.
+- WAV validation now rejects a header that declares more audio than the file contains.
