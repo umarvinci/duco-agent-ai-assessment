@@ -243,21 +243,40 @@ def _live_settings(tts_model: str | None = "tts-test-model") -> Settings:
     )
 
 
-def test_openai_tts_writes_bytes_from_fake_client(tmp_path: Path) -> None:
+def test_openai_tts_wraps_raw_pcm_in_a_valid_wav(tmp_path: Path) -> None:
     calls: list[dict[str, object]] = []
+    pcm = b"\x01\x00" * 24_000 * 2  # two seconds of 16-bit mono at 24 kHz
 
     def create(**kwargs: object) -> SimpleNamespace:
         calls.append(kwargs)
-        return SimpleNamespace(content=b"RIFF-fake-bytes")
+        return SimpleNamespace(content=pcm)
 
     client = SimpleNamespace(audio=SimpleNamespace(speech=SimpleNamespace(create=create)))
     tts = OpenAITts(_live_settings(), client=client)
     out = tmp_path / "live.wav"
     tts.synthesize("hello", out)
-    assert out.read_bytes() == b"RIFF-fake-bytes"
+    assert wav_duration(out) == 2.0
+    with wave.open(str(out), "rb") as wav:
+        assert (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) == (1, 2, 24_000)
+        assert wav.readframes(wav.getnframes()) == pcm
     assert calls == [
-        {"model": "tts-test-model", "voice": "alloy", "input": "hello", "response_format": "wav"}
+        {"model": "tts-test-model", "voice": "alloy", "input": "hello", "response_format": "pcm"}
     ]
+
+
+def test_wav_with_placeholder_header_sizes_is_rejected(tmp_path: Path) -> None:
+    """A streamed WAV whose header claims ~4 GB of audio must not pass validation."""
+    out = tmp_path / "streamed.wav"
+    with wave.open(str(out), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(24_000)
+        wav.writeframes(b"\x00\x00" * 24_000)
+    data = bytearray(out.read_bytes())
+    data[4:8] = data[40:44] = b"\xff\xff\xff\xff"  # RIFF and data chunk sizes
+    out.write_bytes(bytes(data))
+    with pytest.raises(ValueError, match="more audio than the file contains"):
+        wav_duration(out)
 
 
 def test_openai_tts_requires_model_and_live_mode() -> None:
