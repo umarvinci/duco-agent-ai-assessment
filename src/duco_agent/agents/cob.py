@@ -50,6 +50,9 @@ def cob_node(state: AgentState, deps: AgentDeps) -> dict:
         "policies": sorted(policies),
         "dual_coverage": any(len(covering_policies(c.patient_name, policies)) > 1 for c in claims),
     }
+    feedback = [c.reason for c in corrections_for(state, Node.COB)]
+    if feedback:  # reflection: the planner sees why validation sent the plan back
+        summary["validator_feedback"] = feedback
     usage = getattr(deps.planner, "usage", None)
     seen = len(usage) if usage is not None else 0
     plan = deps.planner.plan(state.get("intents", []), summary, deps.tools.catalog())
