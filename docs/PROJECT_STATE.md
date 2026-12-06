@@ -24,7 +24,7 @@ to `main`. Phases 1–2 were merged earlier as PR #1 and PR #2.
   traceability, screenshots, samples.
 
 ## Next
-1. Owner: review the final PR and merge it (**merge gate**; Claude never merges).
+1. Owner: review PR #3 and merge it (**merge gate**; Claude never merges).
 2. Optional: a LIVE validation run with `OPENAI_API_KEY`, `DUCO_VISION_MODEL` and
    `DUCO_ALLOW_EXTERNAL_TRANSMISSION=true`. Record the model, date and result here.
 
@@ -35,8 +35,8 @@ to `main`. Phases 1–2 were merged earlier as PR #1 and PR #2.
 ## Known limitations
 - LIVE models (vision, routing, planning, TTS) are **not validated**: there is no API key,
   so only stub-model tests exist.
-- Docker was not built locally (no Docker installed); it is validated by the CI `docker`
-  job only.
+- Docker was not built locally (no Docker installed). It is validated only by the CI
+  `docker` job, which passed on PR #3.
 - PT invoice OCR depends on the Tesseract version. Repair plus review covers it (D-010).
 - Last assessment audit (2026-12-06, self-assessed): about 85/100 weighted. The main gap
   is live-model evidence.
@@ -52,3 +52,4 @@ to `main`. Phases 1–2 were merged earlier as PR #1 and PR #2.
 | 2026-12-06 | 3d29867 + docs | `uv run pytest -q --cov=duco_agent` | 406 passed; 96% overall, `domain/` 97% | local, macOS, Tesseract 5.5.4, `say`; offline simulated models |
 | 2026-12-06 | 3d29867 + docs | `ruff check .` / `ruff format --check .` / `uv lock --check` | clean | local |
 | 2026-12-06 | 3d29867 | `duco-agent demo` | completed_provisional; household out-of-pocket INR 26,500 (golden) | local offline |
+| 2026-12-06 | 4d585d9 | GitHub Actions on PR #3: `checks` + `docker` | both pass; 406 passed, 96% coverage; in-container demo INR 26,500 | CI, Ubuntu, offline simulated models |

@@ -126,10 +126,10 @@ Assumptions: [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md). Decisions:
 ## Validation (what actually ran)
 | Check | Result | Mode |
 |---|---|---|
-| `uv run pytest` (unit, property, integration, agentic, e2e, UI) | 406 passed | local, macOS, Tesseract 5.5.4, `say`; no model calls |
+| `uv run pytest` (unit, property, integration, agentic, e2e, UI) | 406 passed | local (macOS, Tesseract 5.5.4, `say`) and CI (Ubuntu, espeak-ng); no model calls |
 | Coverage | 96% overall; COB domain 97% | local |
 | `ruff check` / `ruff format --check` / `uv lock --check` | clean | local |
-| Docker image build and in-container demo | CI job `docker` | not runnable locally (no Docker) |
+| Docker image build and in-container demo | pass (CI job `docker`, PR #3) | CI only; not run locally |
 | LIVE models: vision extraction, LLM routing and planning, OpenAI TTS | **not validated**; stub-model tests only | no API key available |
 
 The offline demo uses simulated models:
