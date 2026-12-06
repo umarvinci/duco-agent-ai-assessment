@@ -178,7 +178,12 @@ def test_unknown_or_invalid_planned_tools_are_rejected_not_executed(make_runner)
     out = make_runner(planner=planner).start(reference_files(), RunConfig(), run_id="tools")
 
     rejected = [e for e in events(out, "tool", "cob_strategy") if e.outcome == "rejected"]
-    assert len(rejected) == 2
+    plans = [e for e in events(out, "agent", "cob_strategy") if "planner chose" in e.summary]
+    # The fixed stub never compares orders, so validation asks for replans (budgeted);
+    # every planning attempt rejects exactly the two invalid calls and executes neither.
+    assert len(plans) == 3
+    assert len(rejected) == 2 * len(plans)
+    assert {e.summary.split()[0] for e in rejected} == {"pay_claim_now", "simulate_custom_order"}
     assert out.status is WorkflowStatus.COMPLETED_PROVISIONAL
     assert out.case.selected.patient_total == money("29600.00")  # baseline only: no optimiser
 
@@ -272,3 +277,45 @@ def test_paused_run_resumes_from_sqlite_after_restart(make_runner) -> None:
     assert done.status is WorkflowStatus.COMPLETED
     assert not done.case.provisional
     assert done.case.optimization.best.patient_total == money("26500.00")
+
+
+class ForgetfulPlanner:
+    """Stands in for a model that first skips the comparison the user asked for."""
+
+    name = "stub-llm"
+
+    def __init__(self, *, learns: bool) -> None:
+        self.learns = learns
+        self.summaries: list[dict] = []
+
+    def plan(self, intents, summary, catalog) -> ToolPlan:
+        self.summaries.append(summary)
+        calls = [ToolCall(name="employee_first_baseline")]
+        if self.learns and summary.get("validator_feedback"):
+            calls.append(ToolCall(name="optimise_household"))
+        return ToolPlan(calls=calls, rationale="stub")
+
+
+def test_incomplete_plan_is_sent_back_with_feedback_and_replanned(make_runner) -> None:
+    planner = ForgetfulPlanner(learns=True)
+    out = make_runner(planner=planner).start(reference_files(), RunConfig(), run_id="replan")
+
+    replans = [e for e in events(out, "correction") if e.summary.endswith(": replan")]
+    assert len(replans) == 1
+    assert "alternative payer orders" in replans[0].detail["reason"]
+    assert "validator_feedback" not in planner.summaries[0]
+    assert "alternative payer orders" in planner.summaries[1]["validator_feedback"][0]
+    assert out.case.optimization.best.patient_total == money("26500.00")
+    assert out.case.optimization.savings == money("3100.00")
+
+
+def test_plan_that_never_compares_orders_is_flagged_not_hidden(make_runner) -> None:
+    planner = ForgetfulPlanner(learns=False)
+    out = make_runner(planner=planner).start(reference_files(), RunConfig(), run_id="noplan")
+
+    assert len(planner.summaries) == 3  # first plan + two budgeted replans
+    issues = out.values["issues"].values()
+    flagged = [i for i in issues if "Recommendation unavailable" in i.message]
+    assert len(flagged) == 1 and not flagged[0].resolved
+    assert out.case.provisional
+    assert out.case.selected.patient_total == money("29600.00")  # baseline, clearly flagged

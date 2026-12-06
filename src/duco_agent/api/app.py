@@ -14,6 +14,7 @@ from typing import Annotated, Literal
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 
+from duco_agent.config.dotenv import load_settings
 from duco_agent.config.settings import Settings
 from duco_agent.demo import SCENARIOS, scenario_config, scenario_runner
 from duco_agent.orchestration.runner import DEFAULT_RUNS_ROOT, CaseRunner, RunOutcome
@@ -60,7 +61,7 @@ def summary(outcome: RunOutcome) -> dict:
 
 
 def create_app(runner: CaseRunner | None = None, settings: Settings | None = None) -> FastAPI:
-    settings = settings or Settings.from_env()
+    settings = settings or load_settings()
     runner = runner or scenario_runner(settings, SCENARIOS["standard"], runs_root=DEFAULT_RUNS_ROOT)
     app = FastAPI(title="DuCO-Agent API", version="0.1.0")
 

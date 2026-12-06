@@ -15,6 +15,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from duco_agent.config.dotenv import load_settings
 from duco_agent.config.settings import Settings
 from duco_agent.demo import SCENARIOS, scenario_config, scenario_inputs, scenario_runner
 from duco_agent.domain.money import format_inr
@@ -84,7 +85,7 @@ def inr(amount: Decimal | None) -> str:
 
 @st.cache_resource
 def settings() -> Settings:
-    return Settings.from_env()
+    return load_settings()
 
 
 def runs_root() -> Path:
@@ -142,7 +143,7 @@ def sidebar() -> None:
             help="Same agent and documents; only the injected fault differs.",
         )
         st.caption(SCENARIOS[key].description)
-        if st.button("Run reference case", type="primary", use_container_width=True):
+        if st.button("Run reference case", type="primary", width="stretch"):
             st.session_state["scenario"] = key
             files = scenario_inputs(SCENARIOS[key])
             start(files, scenario_config(SCENARIOS[key], **overrides))
@@ -152,7 +153,7 @@ def sidebar() -> None:
             type=["png", "jpg", "jpeg", "pdf", "txt"],
             accept_multiple_files=True,
         )
-        if st.button("Run on uploads", disabled=not uploads, use_container_width=True):
+        if st.button("Run on uploads", disabled=not uploads, width="stretch"):
             st.session_state["scenario"] = "standard"
             files = [(u.name, u.getvalue()) for u in uploads or []]
             start(files, scenario_config(SCENARIOS["standard"], **overrides))
@@ -169,6 +170,8 @@ def start(files, config) -> None:
 def header(outcome: RunOutcome) -> None:
     title, body, colour = STATUS_TEXT[outcome.status]
     reason = outcome.values.get("status_reason") or ""
+    if reason.lower().rstrip(".") in body.lower():  # avoid repeating the same message
+        reason = ""
     banner(f"Status: {title}", f"{body} {reason}".strip(), colour)
     case = outcome.case
     if (
@@ -212,7 +215,7 @@ def overview(case: CaseResult) -> None:
         }
         for r in summary.scenarios
     ]
-    st.dataframe(rows, hide_index=True, use_container_width=True)
+    st.dataframe(rows, hide_index=True, width="stretch")
     st.caption(
         " ".join(c if c.endswith(".") else c + "." for c in case.optimization.constraints)
         + f" Tie-break: {case.optimization.tie_break}."
@@ -229,7 +232,7 @@ def overview(case: CaseResult) -> None:
         }
         for c in summary.claims
     ]
-    st.dataframe(claim_rows, hide_index=True, use_container_width=True)
+    st.dataframe(claim_rows, hide_index=True, width="stretch")
     left, right = st.columns(2)
     with left:
         st.subheader("Next steps")
@@ -280,13 +283,13 @@ def money_flow(case: CaseResult) -> None:
     figures = household_and_claim_figures(case, scenario)
     household = figures.pop("household")
     household.update_layout(title_text=f"Household expenses: who pays ({note})")
-    st.plotly_chart(household, use_container_width=True)
+    st.plotly_chart(household, width="stretch")
     for result in scenario.claims:
         cid = result.claim.claim_id
         with st.expander(f"Claim detail: {result.claim.patient_name} - {result.claim.description}"):
             fig = figures[cid]
             fig.update_layout(title_text=f"{result.claim.patient_name}: who pays ({note})")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
 
 def clinical(values: dict) -> None:
@@ -312,7 +315,7 @@ def clinical(values: dict) -> None:
         }
         for d in document_summaries(extractions)
     ]
-    st.dataframe(docs, hide_index=True, use_container_width=True)
+    st.dataframe(docs, hide_index=True, width="stretch")
     if coding is None:
         return
     st.subheader("Clinical facts (only what the documents state)")
@@ -339,7 +342,7 @@ def clinical(values: dict) -> None:
         }
         for c in coding.candidates
     ]
-    st.dataframe(codes, hide_index=True, use_container_width=True)
+    st.dataframe(codes, hide_index=True, width="stretch")
     st.caption("CPT numbers are mock insurer identifiers (A-012). Laterality is never assumed.")
     st.subheader("Claim lines")
     lines = [
@@ -355,7 +358,7 @@ def clinical(values: dict) -> None:
         for v in claims
         for ln in v.claim.lines
     ]
-    st.dataframe(lines, hide_index=True, use_container_width=True)
+    st.dataframe(lines, hide_index=True, width="stretch")
     st.subheader("Pre-authorisation and documentation")
     auths = [
         {
@@ -368,7 +371,7 @@ def clinical(values: dict) -> None:
         }
         for a in authorizations
     ]
-    st.dataframe(auths, hide_index=True, use_container_width=True)
+    st.dataframe(auths, hide_index=True, width="stretch")
 
 
 def policies(values: dict, case: CaseResult | None) -> None:
@@ -394,7 +397,7 @@ def policies(values: dict, case: CaseResult | None) -> None:
                 }
                 for m in terms.members
             ]
-            st.dataframe(members, hide_index=True, use_container_width=True)
+            st.dataframe(members, hide_index=True, width="stretch")
             st.markdown(
                 f"- Insurer pays **{terms.insurer_coinsurance_share * 100:.0f}%** after the "
                 f"deductible\n"
@@ -463,11 +466,11 @@ def timeline(outcome: RunOutcome) -> None:
             "Event": e.kind.value,
             "What happened": e.summary,
             "Outcome": e.outcome,
-            "ms": e.duration_ms or "",
+            "ms": e.duration_ms,
         }
         for e in trace
     ]
-    st.dataframe(rows, hide_index=True, use_container_width=True, height=420)
+    st.dataframe(rows, hide_index=True, width="stretch", height=420)
     plan = values.get("cob_plan")
     if plan:
         st.markdown(f"**COB planner rationale:** {plan.get('rationale', '')}")

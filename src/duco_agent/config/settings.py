@@ -129,4 +129,5 @@ class Settings(BaseModel):
             detail = "; ".join(
                 f"{'.'.join(map(str, e['loc'])) or 'settings'}: {e['msg']}" for e in err.errors()
             )
-            raise ConfigurationError(f"Invalid configuration: {detail}") from err
+            # from None: the original error repr includes input values (possibly secrets)
+            raise ConfigurationError(f"Invalid configuration: {detail}") from None
