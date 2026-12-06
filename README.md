@@ -28,6 +28,27 @@ System tools:
 
 Open `http://localhost:8501/?scenario=standard` to run a scenario straight from a link.
 
+### Live mode (optional, sends synthetic documents to OpenAI)
+```bash
+cp .env.example .env    # .env is gitignored and excluded from Docker builds
+# edit .env and set:
+#   DUCO_MODE=live
+#   OPENAI_API_KEY=<your key>
+#   DUCO_ALLOW_EXTERNAL_TRANSMISSION=true
+#   DUCO_VISION_MODEL=gpt-4.1-2025-04-14
+#   DUCO_REASONING_MODEL=gpt-4.1-mini-2025-04-14
+#   DUCO_TTS_MODEL=gpt-4o-mini-tts
+uv run duco-agent demo  # the first line of output says LIVE or OFFLINE
+```
+- The CLI, the dashboard and the API all load `./.env` at startup. Use `DUCO_ENV_FILE` to
+  point to another file.
+- Variables already set in your shell are never overridden.
+- Without a `.env` file the app runs OFFLINE.
+- LIVE mode refuses to start unless the key, the vision model and the transmission opt-in
+  are all set. Configuration errors name the field that is wrong, never its value.
+- The test suite ignores `.env` and your shell's LIVE variables, so it never makes paid
+  calls.
+
 With Docker, the stack runs the mock insurers as separate HTTP services, plus the API and
 the dashboard:
 ```bash

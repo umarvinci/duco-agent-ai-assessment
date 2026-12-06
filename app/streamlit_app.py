@@ -15,6 +15,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from duco_agent.config.dotenv import load_settings
 from duco_agent.config.settings import Settings
 from duco_agent.demo import SCENARIOS, scenario_config, scenario_inputs, scenario_runner
 from duco_agent.domain.money import format_inr
@@ -84,7 +85,7 @@ def inr(amount: Decimal | None) -> str:
 
 @st.cache_resource
 def settings() -> Settings:
-    return Settings.from_env()
+    return load_settings()
 
 
 def runs_root() -> Path:
