@@ -1,0 +1,84 @@
+{
+  "_comment": "SYNTHETIC mock policy for an assessment (A-001, A-016). Not a real product, insurer or regulation.",
+  "terms": {
+    "policy_id": "SYN-INS2-PLAN-B-0001",
+    "insurer_id": "insurer2",
+    "insurer_name": "Insurer2 (synthetic)",
+    "plan_name": "Plan B - synthetic employer group health",
+    "synthetic": true,
+    "policy_year_start": "2026-04-01",
+    "policy_year_end": "2027-03-31",
+    "members": [
+      {
+        "member_id": "SYN-B-M01",
+        "name": "Aarav Sen",
+        "relationship": "self",
+        "role": "employee",
+        "annual_deductible": "20000.00"
+      },
+      {
+        "member_id": "SYN-B-M02",
+        "name": "Priya Sen",
+        "relationship": "spouse",
+        "role": "dependent",
+        "annual_deductible": "20000.00"
+      }
+    ],
+    "annual_family_sum_insured": "500000.00",
+    "insurer_coinsurance_share": "0.80",
+    "copay_per_claim": "0.00",
+    "opd_covered": true,
+    "opd_annual_sublimit": "30000.00",
+    "excluded_codes": [],
+    "procedure_limits": {},
+    "preauth_required_codes": [
+      "29888",
+      "29881",
+      "29880"
+    ],
+    "preauth_documents": [
+      "Treating surgeon's clinical notes and surgical recommendation (to be provided by the treating provider)",
+      "MRI report supporting the requested procedures",
+      "Itemised cost estimate from the treating facility",
+      "Patient identity and policy membership details",
+      "Disclosure of other health insurance coverage"
+    ],
+    "reimbursement_documents": [
+      "Itemised final invoice with service dates",
+      "Payment receipt, or statement that the balance is unpaid",
+      "Physiotherapy referral or prescription",
+      "Treatment notes with session dates and session durations",
+      "Settlement statement from the other insurer when claiming as secondary payer",
+      "Disclosure of other health insurance coverage"
+    ],
+    "secondary_method": "residual_adjudication",
+    "credit_other_payer_deductible": false,
+    "policyholder_choice_permitted": true,
+    "clauses": {
+      "exclusion": "B-EXC-1",
+      "deductible": "B-DED-1",
+      "copay": "B-COP-1",
+      "coinsurance": "B-COI-1",
+      "opd_sublimit": "B-OPD-1",
+      "procedure_limit": "B-PRL-1",
+      "sum_insured": "B-SI-1",
+      "coordination": "B-COB-1",
+      "preauthorization": "B-PA-1"
+    },
+    "assumption_ids": [
+      "A-016",
+      "A-017",
+      "A-018"
+    ]
+  },
+  "balances": {
+    "policy_id": "SYN-INS2-PLAN-B-0001",
+    "policy_year_start": "2026-04-01",
+    "family_sum_insured_remaining": "350000.00",
+    "opd_sublimit_remaining": "25000.00",
+    "deductible_remaining": {
+      "SYN-B-M01": "20000.00",
+      "SYN-B-M02": "10000.00"
+    }
+  }
+}

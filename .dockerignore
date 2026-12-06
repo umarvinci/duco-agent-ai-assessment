@@ -1,0 +1,16 @@
+.git
+.venv
+.env
+.env.*
+!.env.example
+outputs
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+.claude
+.githooks
+docs/images
+tests

@@ -49,6 +49,22 @@ class Settings(BaseModel):
 
     artifacts_dir: Path = Path("outputs")
 
+    # LIVE-only model roles (text decisions reuse the configured multimodal model).
+    reasoning_model: str | None = None  # DUCO_REASONING_MODEL; defaults to vision_model
+    tts_model: str | None = None  # DUCO_TTS_MODEL; offline local speech is used otherwise
+    tts_voice: str = "alloy"
+
+    # Mock insurer services: in-process unless URLs are configured (docker compose).
+    insurer1_url: str | None = None
+    insurer2_url: str | None = None
+    insurer_timeout_seconds: float = Field(default=5.0, gt=0, le=60)
+    insurer_max_attempts: int = Field(default=3, ge=1, le=6)
+
+    # Workflow bounds.
+    max_graph_steps: int = Field(default=60, ge=10, le=200)
+    max_node_retries: int = Field(default=2, ge=0, le=5)
+    workflow_timeout_seconds: float = Field(default=300.0, gt=0)
+
     @model_validator(mode="after")
     def _check_live_requirements(self) -> Settings:
         if self.mode is RunMode.LIVE:
@@ -97,6 +113,12 @@ class Settings(BaseModel):
             "tesseract_cmd": "DUCO_TESSERACT_CMD",
             "min_field_confidence": "DUCO_MIN_FIELD_CONFIDENCE",
             "artifacts_dir": "DUCO_ARTIFACTS_DIR",
+            "reasoning_model": "DUCO_REASONING_MODEL",
+            "tts_model": "DUCO_TTS_MODEL",
+            "tts_voice": "DUCO_TTS_VOICE",
+            "insurer1_url": "DUCO_INSURER1_URL",
+            "insurer2_url": "DUCO_INSURER2_URL",
+            "max_graph_steps": "DUCO_MAX_GRAPH_STEPS",
         }
         for field, name in optional.items():
             if (value := get(name)) is not None:

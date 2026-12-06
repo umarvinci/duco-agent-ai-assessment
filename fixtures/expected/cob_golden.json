@@ -1,0 +1,25 @@
+{
+  "_source": "Assessment brief section 13. Re-derived by hand below (line level, residual adjudication); not produced by the implementation.",
+  "derivation": {
+    "baseline_priya_A_primary": "lines 3000/15000/12000. A deductible 5000: L1 3000 fully, L2 2000 -> 13000x0.9=11700; L3 12000x0.9=10800; sum 22500 > OPD 20000 so L3 capped to 8300 -> A pays 20000. Residual 3000+3300+3700=10000. B deductible 10000 absorbs all -> B 0. Patient 10000.",
+    "baseline_aarav_B_primary": "lines 350000/100000. B deductible 20000 on L1 -> 330000x0.8=264000; L2 80000; 344000 <= SI 350000. Residual 86000+20000=106000. A deductible 10000 -> 76000x0.9=68400; L2 18000; A 86400. Patient 19600.",
+    "optimized_priya_B_primary": "B deductible 10000: L1 3000, L2 7000 -> 8000x0.8=6400; L3 9600; B 16000 <= OPD 25000. Residual 3000+8600+2400=14000. A deductible 5000: L1 3000, L2 2000 -> 6600x0.9=5940; L3 2160; A 8100 <= OPD 20000. Patient 5900.",
+    "optimized_aarav_B_primary": "B SI remaining 350000-16000=334000. 264000 + 80000 = 344000 capped: L2 limited to 70000 -> B 334000. Residual 86000+30000=116000. A deductible 10000 -> 76000x0.9=68400; L2 27000; A 95400 <= SI 300000-8100. Patient 20600.",
+    "other_orders": "(A,A): Priya 10000; Aarav A 396000 capped at SI 280000, residual 170000, B (170000-20000)x0.8=120000, patient 50000; total 60000. (B,A): Priya 5900; Aarav A capped 291900, residual 158100, B (158100-20000)x0.8=110480, patient 47620; total 53520."
+  },
+  "baseline": {
+    "priya": {"plan_a": "20000.00", "plan_b": "0.00", "patient": "10000.00"},
+    "aarav": {"plan_a": "86400.00", "plan_b": "344000.00", "patient": "19600.00"},
+    "patient_total": "29600.00"
+  },
+  "optimized": {
+    "priya": {"plan_a": "8100.00", "plan_b": "16000.00", "patient": "5900.00"},
+    "aarav": {"plan_a": "95400.00", "plan_b": "334000.00", "patient": "20600.00"},
+    "patient_total": "26500.00",
+    "plan_a_total": "103500.00",
+    "plan_b_total": "350000.00",
+    "total": "480000.00"
+  },
+  "savings": "3100.00",
+  "all_orders_patient_total": {"A,B": "29600.00", "B,B": "26500.00", "A,A": "60000.00", "B,A": "53520.00"}
+}
